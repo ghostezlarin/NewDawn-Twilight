@@ -151,18 +151,7 @@ const Sidebar = () => {
               height={15}
             />
           ) : (
-            <Box width={15} height={15} position="relative">
-              {/* Stand in for preview */}
-              <Box
-                backgroundColor="black"
-                position="absolute"
-                width={15}
-                height={15}
-              />
-              <Box position="absolute" top={6} left={6}>
-                YCH
-              </Box>
-            </Box>
+            <Box width={15} height={15} />
           )}
         </Stack.Item>
         <Stack.Item>
