@@ -611,7 +611,7 @@ SUBSYSTEM_DEF(vote)
 			if("endround")
 				if(. == "Continue Playing")
 					log_game("LOG VOTE: CONTINUE PLAYING AT [REALTIMEOFDAY]")
-					GLOB.round_timer = world.time + ROUND_EXTENSION_TIME
+					GLOB.round_timer = (world.time - SSticker.round_start_time) + ROUND_EXTENSION_TIME
 					world.TgsAnnounceRoundExtended()
 				else
 					log_game("LOG VOTE: ELSE	[REALTIMEOFDAY]")
