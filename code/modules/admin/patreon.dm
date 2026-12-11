@@ -1,6 +1,10 @@
 /datum/config_entry/string/donator_command_channel
 	default = null
 
+/datum/config_entry/flag/disable_donator_perks
+
+/datum/config_entry/flag/allow_donator_items_while_paused
+
 #define PATREONT1 "[global.config.directory]/roguetown/patreon/p1.txt"
 #define PATREONT2 "[global.config.directory]/roguetown/patreon/p2.txt"
 #define PATREONT3 "[global.config.directory]/roguetown/patreon/p3.txt"
@@ -433,6 +437,8 @@ GLOBAL_VAR(PatreonsLoading)
 	INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(load_patreons))
 
 /proc/check_patreon_lvl(key)
+	if(CONFIG_GET(flag/disable_donator_perks))
+		return 0
 	key = ckey(key)
 	if(!key)
 		return 0
@@ -542,6 +548,8 @@ GLOBAL_LIST_EMPTY(temporary_donators)
 
 
 /client/proc/patreonlevel()
+	if(CONFIG_GET(flag/disable_donator_perks))
+		return 0
 	if(patreonlevel != -1)
 		return patreonlevel
 	else

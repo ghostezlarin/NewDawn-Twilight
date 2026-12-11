@@ -382,8 +382,7 @@ function DonatorRelativesSection(props: DonatorRelativesSectionProps) {
         <div
           className="FamilySettingsPanel__hint"
           style={{ gridColumn: 'unset' }}>
-          Эта опция доступна донатерам 1-го уровня и выше. Поддержите проект
-          через Boosty, чтобы открыть.
+          Эта опция доступна донатерам 1-го уровня и выше.
         </div>
       )}
       <div className="FamilySettingsPanel__donator-grid">

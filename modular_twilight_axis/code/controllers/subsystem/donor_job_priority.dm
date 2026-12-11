@@ -72,6 +72,12 @@ GLOBAL_VAR_INIT(donor_job_boost_round_index_loaded, FALSE)
 /proc/job_pref_shows_in_lobby(job_pref)
 	return job_pref == JP_HIGH || job_pref == JP_BOOST
 
+/datum/preferences/proc/get_round_job_preference(job_title)
+	var/preference = job_preferences[job_title]
+	if(preference == JP_BOOST && CONFIG_GET(flag/disable_donator_perks))
+		return JP_HIGH
+	return preference
+
 /proc/donor_job_boost_job_eligible(datum/job/job, ckey = null, client/owner = null)
 	if(!job)
 		return FALSE
@@ -86,6 +92,8 @@ GLOBAL_VAR_INIT(donor_job_boost_round_index_loaded, FALSE)
 	return null
 
 /datum/preferences/proc/sanitize_donor_job_boost(mob/user)
+	if(CONFIG_GET(flag/disable_donator_perks))
+		return
 	var/ckey = user?.ckey
 	if(!ckey || !donor_job_boost_ckey_eligible(ckey, user?.client))
 		for(var/job_title in job_preferences)

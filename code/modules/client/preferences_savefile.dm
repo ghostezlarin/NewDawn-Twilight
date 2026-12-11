@@ -1112,7 +1112,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	for(var/job_title in job_characters)
 
 		var/slot_num = job_characters[job_title]
-		if(!isnum(slot_num) || slot_num < 1 || slot_num > max_save_slots)
+		if(!isnum(slot_num) || slot_num < 1 || (slot_num > max_save_slots && !CONFIG_GET(flag/disable_donator_perks)))
 			job_characters -= job_title //TA EDIT END
 	if(!islist(job_subclass_preferences)) // TA EDIT START
 		job_subclass_preferences = list()

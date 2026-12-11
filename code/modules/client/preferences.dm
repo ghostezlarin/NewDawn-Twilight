@@ -483,7 +483,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/slot = forced_slot ? forced_slot : job_characters[job_title]
 
 
-	if(!slot || slot == loaded_slot)
+	if(!slot || slot > max_save_slots || slot == loaded_slot)
 		return src
 
 
