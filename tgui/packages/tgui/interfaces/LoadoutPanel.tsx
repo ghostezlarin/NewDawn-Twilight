@@ -122,11 +122,6 @@ export const LoadoutPanel = () => {
         <Stack fill>
           <Stack.Item width="300px">
             <Stack vertical textAlign="justify">
-              <Stack.Item style={{ textAlign: 'center' }}>
-                <Button onClick={() => act('boosty')}>
-                  <h3>Поддержать сервер</h3>
-                </Button>
-              </Stack.Item>
               <Stack.Item>
                 <Box
                   mt={1}

@@ -165,6 +165,9 @@
 	var/loadout_subscription_tier = 0
 
 /datum/preferences/proc/sanitize_subscription_loadout(mob/user, notify = TRUE)
+	// Pausing perks must not be persisted as a subscription downgrade.
+	if(CONFIG_GET(flag/disable_donator_perks))
+		return FALSE
 	if(!user?.ckey || !GLOB.PatreonsLoaded)
 		return FALSE
 	if(!islist(gear_list))
@@ -188,14 +191,18 @@
 	var/removed_item = FALSE
 	for(var/item_name in gear_list)
 		var/datum/loadout_item/item = GLOB.loadout_items_by_name[item_name]
+		var/list/item_metadata = gear_list[item_name]
 		if(!item?.path || item.get_loadout_lock_reason(user))
-			if(item && (item.donatitem || item.donat_tier > 0))
+			// Temporary access can expire without invalidating the rest of the loadout.
+			if(item && (item.donatitem || item.donat_tier > 0) && !item_metadata?["temporary_donor_access"])
 				gear_list = list()
 				if(notify)
 					to_chat(user, span_warning("Недоступный предмет подписки обнаружен. Лодаут полностью сброшен."))
 				return TRUE
 			removed_item = TRUE
 			continue
+		if(islist(item_metadata))
+			item_metadata -= "temporary_donor_access"
 		valid_items[item_name] = gear_list[item_name]
 	if(!removed_item)
 		return FALSE
@@ -254,9 +261,12 @@
 	return modifiers ? max(loadout_size + modifiers, 1) : loadout_size
 
 /// Добавляет предмет лодаута
-/datum/preferences/proc/add_loadout_item(item_name)
+/datum/preferences/proc/add_loadout_item(item_name, temporary_donor_access = FALSE)
 	if(!(item_name in gear_list))
-		gear_list[item_name] = list()
+		var/list/item_metadata = list()
+		if(temporary_donor_access)
+			item_metadata["temporary_donor_access"] = TRUE
+		gear_list[item_name] = item_metadata
 
 /// Убирает предмет лодаута
 /datum/preferences/proc/remove_loadout_item(item_name)
@@ -346,22 +356,6 @@
 	if(isnull(new_color))
 		return FALSE
 	return set_loadout_item_color(item_name, channel, new_color)
-
-/client/verb/boosty()
-	set name = "boosty"
-	set desc = ""
-	set category = "OOC"
-	var/boostyurl = CONFIG_GET(string/boostyurl)
-	if(boostyurl)
-		if(alert("This will open the boosty in your browser. Are you sure?",, "Yes", "No") != "Yes")
-			return
-		src << link(boostyurl)
-	else
-		to_chat(src, span_danger("The forum URL is not set in the server configuration."))
-	return
-
-/datum/config_entry/string/boostyurl
-	config_entry_value = ""
 
 /datum/loadout_panel
 	/// Mob that the examine panel belongs to.
@@ -499,7 +493,8 @@
 				to_chat(user, lock_reason)
 				return TRUE
 
-			user_prefs.add_loadout_item(item_name)
+			var/temporary_donor_access = CONFIG_GET(flag/disable_donator_perks) && CONFIG_GET(flag/allow_donator_items_while_paused) && (item.donatitem || item.donat_tier > 0)
+			user_prefs.add_loadout_item(item_name, temporary_donor_access)
 			return TRUE
 
 		if("remove")
@@ -517,10 +512,6 @@
 
 		if("clear_colors")
 			user_prefs.clear_loadout_item_colors(params["item"])
-			return TRUE
-
-		if("boosty")
-			user << link(CONFIG_GET(string/boostyurl))
 			return TRUE
 
 /datum/loadout_panel/ui_assets(mob/user)

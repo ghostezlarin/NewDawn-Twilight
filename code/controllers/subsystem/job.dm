@@ -157,7 +157,7 @@ SUBSYSTEM_DEF(job)
 		// TA EDIT START - load the character slot mapped to the assigned job for roundstart and latejoin.
 		if(player.client && player.client.prefs)
 			var/assigned_slot = player.client.prefs.job_characters[rank]
-			if(assigned_slot && assigned_slot != player.client.prefs.loaded_slot)
+			if(assigned_slot && assigned_slot <= player.client.prefs.max_save_slots && assigned_slot != player.client.prefs.loaded_slot)
 				player.client.prefs.load_character(assigned_slot)
 				player.client.prefs.save_preferences()
 		// TA EDIT END
@@ -252,7 +252,7 @@ SUBSYSTEM_DEF(job)
 		if(CONFIG_GET(flag/usewhitelist))
 			if(job.whitelist_req && (!player.client.whitelisted()))
 				continue
-		if(player.client.prefs.job_preferences[job.title] == level)
+		if(player.client.prefs.get_round_job_preference(job.title) == level)
 			JobDebug("FOC pass, Player: [player], Level:[level]")
 			candidates += player
 	return candidates
@@ -587,7 +587,7 @@ SUBSYSTEM_DEF(job)
 			break
 		var/list/candidates = list()
 		for(var/mob/dead/new_player/player in unassigned)
-			if(!QDELETED(player) && player.client.prefs.job_preferences[job.title] == JP_HIGH && can_roll_job(player, job))
+			if(!QDELETED(player) && player.client.prefs.get_round_job_preference(job.title) == JP_HIGH && can_roll_job(player, job))
 				candidates += player
 		var/open_slots = job.spawn_positions == -1 ? length(candidates) : job.spawn_positions - job.current_positions
 		for(var/mob/dead/new_player/winner as anything in pick_roll_winners(candidates, open_slots))
@@ -614,7 +614,7 @@ SUBSYSTEM_DEF(job)
 					continue
 
 				// If the player wants that job on this level, then try give it to him.
-				if(player.client.prefs.job_preferences[job.title] == level)
+				if(player.client.prefs.get_round_job_preference(job.title) == level)
 					// If the job isn't filled
 					if((job.current_positions < job.spawn_positions) || job.spawn_positions == -1)
 						if(AssignRole(player, job.title)) // TA EDIT START
@@ -726,7 +726,7 @@ SUBSYSTEM_DEF(job)
 				break
 			var/list/candidates = list()
 			for(var/mob/dead/new_player/player in unassigned)
-				if(player.client.prefs.job_preferences[job.title] != level) continue
+				if(player.client.prefs.get_round_job_preference(job.title) != level) continue
 				if(is_banned_from(player.ckey, job.title) || QDELETED(player)) continue
 				if(!job.player_old_enough(player.client)) continue
 				if(job.required_playtime_remaining(player.client)) continue

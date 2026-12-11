@@ -53,6 +53,10 @@ GLOBAL_LIST_EMPTY(loadout_items_by_category)
 	if(ckeywhitelist && !donator_ckey_check(user.ckey))
 		return "Недоступно."
 
+	if(CONFIG_GET(flag/disable_donator_perks) && (donatitem || donat_tier > 0))
+		if(CONFIG_GET(flag/allow_donator_items_while_paused))
+			return null
+		return "Донатные бонусы временно отключены."
 	if(donat_ignore_ckey_check(user.ckey))
 		return null
 

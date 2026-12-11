@@ -268,7 +268,7 @@
 
 	familytree_random_siblings = sanitize_integer(text2num("[familytree_random_siblings]"), 0, FAMILYTREE_MAX_RANDOM_RELATIVES, 0)
 	familytree_random_children = sanitize_integer(text2num("[familytree_random_children]"), 0, FAMILYTREE_MAX_RANDOM_RELATIVES, 0)
-	if(!familytree_donator_relatives_enabled(parent?.ckey))
+	if(!CONFIG_GET(flag/disable_donator_perks) && !familytree_donator_relatives_enabled(parent?.ckey))
 		familytree_random_siblings = 0
 		familytree_random_children = 0
 
@@ -521,8 +521,9 @@
 			P.familytree_mother_name = istext(params["motherName"]) ? params["motherName"] : ""
 			P.familytree_father_species = istext(params["fatherSpecies"]) ? params["fatherSpecies"] : ""
 			P.familytree_mother_species = istext(params["motherSpecies"]) ? params["motherSpecies"] : ""
-			P.familytree_random_siblings = text2num("[params["randomSiblings"]]")
-			P.familytree_random_children = text2num("[params["randomChildren"]]")
+			if(!CONFIG_GET(flag/disable_donator_perks))
+				P.familytree_random_siblings = text2num("[params["randomSiblings"]]")
+				P.familytree_random_children = text2num("[params["randomChildren"]]")
 
 			P.familytree_module_sanitize_character()
 			P.familytree_module_save_character()

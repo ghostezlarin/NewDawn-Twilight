@@ -60,6 +60,12 @@
 /datum/tat_items/proc/get_entry(item_path)
 	return GLOB.tat_available_items[item_path]
 
+/datum/tat_items/proc/is_donation_item_paused(item_path)
+	if(!CONFIG_GET(flag/disable_donator_perks) || CONFIG_GET(flag/allow_donator_items_while_paused))
+		return FALSE
+	var/list/entry = get_entry(item_path)
+	return (entry?["donat_tier"] || 0) > 0
+
 /datum/tat_items/proc/get_paid_amount(item_path)
 	return round(selected[item_path] || 0)
 
@@ -96,10 +102,12 @@
 /datum/tat_items/proc/get_all_item_paths()
 	var/list/result = list()
 	for(var/item_path in selected)
+		if(is_donation_item_paused(item_path))
+			continue
 		if(!(item_path in result))
 			result += item_path
 	for(var/item_path in item_grants)
-		if(get_granted_amount(item_path) <= 0)
+		if(is_donation_item_paused(item_path) || get_granted_amount(item_path) <= 0)
 			continue
 		if(!(item_path in result))
 			result += item_path
@@ -210,6 +218,8 @@
 	required_tier = round(required_tier || 0)
 	if(required_tier <= 0)
 		return TRUE
+	if(CONFIG_GET(flag/disable_donator_perks))
+		return CONFIG_GET(flag/allow_donator_items_while_paused)
 
 	key = ckey(key)
 	if(!key)
@@ -683,6 +693,8 @@
 /datum/tat_items/proc/has_invalid_supply_items()
 	var/list/issues = list()
 	for(var/item_path in selected)
+		if(is_donation_item_paused(item_path))
+			continue
 		var/amount = selected[item_path]
 		if(!isnum(amount) || amount <= 0)
 			continue
@@ -697,6 +709,8 @@
 /datum/tat_items/proc/sanitize()
 	sync_external_grants()
 	for(var/item_path in selected.Copy())
+		if(is_donation_item_paused(item_path))
+			continue
 		if(!check_item(item_path))
 			selected -= item_path
 			if(get_amount(item_path) <= 0)
@@ -706,6 +720,8 @@
 	while(get_remaining_points() < 0)
 		var/changed = FALSE
 		for(var/item_path in selected.Copy())
+			if(is_donation_item_paused(item_path))
+				continue
 			var/amount = get_paid_amount(item_path)
 			if(amount > 0)
 				set_amount(item_path, amount - 1)
@@ -2094,7 +2110,7 @@
 	for(var/item_path in imported_selected)
 		if(item_path == "selected" || item_path == "item_loadout" || item_path == "item_grants" || item_path == "item_paint")
 			continue
-		set_amount(item_path, imported_selected[item_path])
+		set_amount(item_path, imported_selected[item_path], ignore_limits = is_donation_item_paused(item_path))
 
 	if(islist(data["item_grants"]))
 		var/list/temp_grants = data["item_grants"]
@@ -2182,7 +2198,7 @@
 		var/item_path = ispath(raw_path) ? raw_path : text2path("[raw_path]")
 		if(!item_path)
 			continue
-		set_amount(item_path, text2num("[imported_selected[raw_path]]"))
+		set_amount(item_path, text2num("[imported_selected[raw_path]]"), ignore_limits = is_donation_item_paused(item_path))
 
 	if(islist(data["item_grants"]))
 		for(var/raw_path in data["item_grants"])

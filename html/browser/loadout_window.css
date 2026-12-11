@@ -48,14 +48,6 @@ div {
 	text-align: center;
 }
 
-.boosty {
-	color: coral;
-}
-
-.boosty:hover {
-	color: lightsalmon;
-}
-
 .tooltip {
 	position: relative;
 	display: inline-block;

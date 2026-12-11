@@ -4,6 +4,8 @@ GLOBAL_VAR_INIT(donatorCkeysSaveFile, new /savefile("data/donators.db"))
 GLOBAL_VAR_INIT(donatorLoaded, 0)
 
 /proc/is_donator(key)
+	if(CONFIG_GET(flag/disable_donator_perks))
+		return FALSE
 	key = ckey(key)
 	if(!key)
 		return FALSE
