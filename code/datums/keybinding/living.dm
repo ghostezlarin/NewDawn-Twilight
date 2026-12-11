@@ -4,8 +4,8 @@
 
 
 /datum/keybinding/living/swap_left
-	hotkey_keys = list()
-	classic_keys = list() // PAGEUP
+	hotkey_keys = list("Q")
+	classic_keys = list("Q")
 	name = "swap_left"
 	full_name = "Swap to left hand"
 	description = ""
@@ -25,8 +25,8 @@
 	return TRUE
 
 /datum/keybinding/living/swap_right
-	hotkey_keys = list()
-	classic_keys = list() // PAGEUP
+	hotkey_keys = list("E")
+	classic_keys = list("E")
 	name = "swap_right"
 	full_name = "Swap to right hand"
 	description = ""
@@ -46,8 +46,8 @@
 	return TRUE
 
 /datum/keybinding/living/swap_hands
-	hotkey_keys = list("X")
-	classic_keys = list("X")
+	hotkey_keys = list()
+	classic_keys = list()
 	name = "swap_hands"
 	full_name = "Swap hands"
 	description = ""
@@ -62,8 +62,8 @@
 	return TRUE
 
 /datum/keybinding/living/activate_inhand
-	hotkey_keys = list("Z")
-	classic_keys = list("Z")
+	hotkey_keys = list("X")
+	classic_keys = list("X")
 	name = "activate_inhand"
 	full_name = "Activate in-hand"
 	description = "Uses whatever item you have inhand"
@@ -78,7 +78,8 @@
 
 
 /datum/keybinding/living/drop_item
-	hotkey_keys = list("Q")
+	hotkey_keys = list("Z")
+	classic_keys = list("Z")
 	name = "drop_item"
 	full_name = "Drop Item"
 	description = ""
@@ -157,6 +158,7 @@
 
 /datum/keybinding/living/resist
 	hotkey_keys = list("B")
+	classic_keys = list("B")
 	name = "cancelresist"
 	full_name = "Resist"
 	description = "Spam this to resist against a grab."
@@ -277,7 +279,7 @@
 		L.look_around()
 
 /datum/keybinding/living/alt_grip
-	hotkey_keys = list("B")
+	hotkey_keys = list("CtrlB")
 	name = "alt_grip"
 	full_name = "Alt Grip"
 	description = "Switch to an alternate grip on the held weapon, such as mordhau."
