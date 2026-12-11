@@ -351,7 +351,7 @@ GLOBAL_LIST_EMPTY(fey_vessels)
 	if(recipient.has_flaw(/datum/charflaw/colorblind))
 		to_chat(recipient, "Your eyes have become permanently colorblind.")
 		ADD_TRAIT(recipient, TRAIT_NITEVISION, "monochrome_sight")
-	else if(recipient.charflaws.len)
+	else
 		add_verb(recipient, /mob/living/carbon/human/proc/toggle_nitesight)
 
 // Grim fandango
