@@ -188,7 +188,7 @@
 	var/datum/DBQuery/query = SSdbcore.NewQuery({"
 		INSERT INTO [format_table_name("ban")]
 			(bantime, server_ip, server_port, round_id, role, expiration_time, applies_to_admins,
-			 reason, ckey, a_ckey, a_ip, a_computerid, who, adminwho)
+			reason, ckey, a_ckey, a_ip, a_computerid, who, adminwho)
 		SELECT NOW(), COALESCE(INET_ATON(:server_ip), 0), :port, :round_id, 'Server',
 			IF(:minutes IS NULL, NULL, NOW() + INTERVAL :minutes MINUTE), 0,
 			:reason, :target, :actor, 0, '', '', ''
